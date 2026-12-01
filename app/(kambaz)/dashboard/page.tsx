@@ -5,12 +5,13 @@ import { useEffect, useState } from "react";
 import CourseCard from "./CourseCard";
 import * as client from "../courses/client";
 import * as enrollmentsClient from "../enrollments/client";
-import { emptyCourse, type Course } from "../store/coursesStore";
+import { emptyCourse, useCoursesStore, type Course } from "../store/coursesStore";
 
 export default function Dashboard() {
   const { currentUser } = useAccountContext();
   const [showAllCourses, setShowAllCourses] = useState(false);
-  const [courses, setCourses] = useState<Course[]>([]);
+  const courses = useCoursesStore((state) => state.courses);
+  const setCourses = useCoursesStore((state) => state.setCourses);
   const [enrolledIds, setEnrolledIds] = useState<string[]>([]);
   const [course, setCourse] = useState<Course>(emptyCourse);
 
