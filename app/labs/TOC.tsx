@@ -11,6 +11,7 @@ const LINKS = [
   { href: "/labs/lab3", id: "wd-lab3-link", label: "Lab 3", match: (p: string) => p.includes("/lab3"), newTab: false },
   { href: "/labs/lab4", id: "wd-lab4-link", label: "Lab 4", match: (p: string) => p.includes("/lab4"), newTab: false },
   { href: "/labs/lab5", id: "wd-lab5-link", label: "Lab 5", match: (p: string) => p.includes("/lab5"), newTab: false },
+  { href: "/labs/lab6", id: "wd-lab6-link", label: "Lab 6", match: (p: string) => p.includes("/lab6"), newTab: false },
   { href: "https://kambaz.dev/book/ch1", id: "wd-toc-book-link", label: "Chapter 1", match: () => false, newTab: true },
   { href: "https://github.com/rchen2004/kambaz-next-js-cs4550-fa26", id: "wd-github-link", label: "GitHub Repository", match: () => false, newTab: true },
   { href: "https://github.com/rchen2004/kambaz-server", id: "wd-github-server-link", label: "Node GitHub Repository", match: () => false, newTab: true },
