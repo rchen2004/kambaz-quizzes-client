@@ -97,3 +97,13 @@ export const deletePerson = async (personId: string) => {
   const { data } = await axiosWithCredentials.delete(`${PEOPLE_API}/${personId}`);
   return data;
 };
+
+export const enrollIntoCourse = async (userId: string, courseId: string) => {
+  const { data } = await axiosWithCredentials.post(`${USERS_API}/${userId}/courses/${courseId}`);
+  return data;
+};
+
+export const unenrollFromCourse = async (userId: string, courseId: string) => {
+  const { data } = await axiosWithCredentials.delete(`${USERS_API}/${userId}/courses/${courseId}`);
+  return data;
+};

@@ -4,7 +4,6 @@ import { useAccountContext } from "../account/AccountContext";
 import { useEffect, useState } from "react";
 import CourseCard from "./CourseCard";
 import * as client from "../courses/client";
-import * as enrollmentsClient from "../enrollments/client";
 import { emptyCourse, useCoursesStore, type Course } from "../store/coursesStore";
 
 export default function Dashboard() {
@@ -53,9 +52,9 @@ export default function Dashboard() {
   async function toggleEnrollment(courseId: string) {
     if (!currentUser) return;
     if (enrolledIds.includes(courseId)) {
-      await enrollmentsClient.unenrollFromCourse(currentUser._id, courseId);
+      await client.unenrollFromCourse(currentUser._id, courseId);
     } else {
-      await enrollmentsClient.enrollIntoCourse(currentUser._id, courseId);
+      await client.enrollIntoCourse(currentUser._id, courseId);
     }
     await loadCourses();
   }
