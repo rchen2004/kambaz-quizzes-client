@@ -116,9 +116,26 @@ export type Quiz = {
   points: number;
   published: boolean;
   questions: unknown[];
+  description: string;
+  quizType: "GRADED_QUIZ" | "PRACTICE_QUIZ" | "GRADED_SURVEY" | "UNGRADED_SURVEY";
+  assignmentGroup: "QUIZZES" | "EXAMS" | "ASSIGNMENTS" | "PROJECT";
+  shuffleAnswers: boolean;
+  timeLimit: number;
+  multipleAttempts: boolean;
+  howManyAttempts: number;
+  showCorrectAnswers: string;
+  accessCode: string;
+  oneQuestionAtATime: boolean;
+  webcamRequired: boolean;
+  lockQuestionsAfterAnswering: boolean;
   availableDate?: string;
   untilDate?: string;
   dueDate?: string;
+};
+
+export const findQuizById = async (quizId: string): Promise<Quiz> => {
+  const { data } = await axiosWithCredentials.get(`${QUIZZES_API}/${quizId}`);
+  return data;
 };
 
 export const findQuizzesForCourse = async (courseId: string): Promise<Quiz[]> => {

@@ -34,12 +34,15 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname() ?? "";
   const router = useRouter();
   const mustSignIn = !loading && !currentUser && !pathname.startsWith("/account");
+  const onAuthPage = pathname === "/account/signin" || pathname === "/account/signup";
 
   useEffect(() => {
     void client.profile().then((user) => {
       setCurrentUser(user);
       setLoading(false);
+      if (user && onAuthPage) router.replace("/dashboard");
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on load
   }, []);
 
   useEffect(() => {
@@ -48,7 +51,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
 
   return (
     <AccountContext.Provider value={{ currentUser, setCurrentUser }}>
-      {loading || mustSignIn ? null : children}
+      {loading || mustSignIn || (currentUser && onAuthPage) ? null : children}
     </AccountContext.Provider>
   );
 }

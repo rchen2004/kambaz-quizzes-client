@@ -8,16 +8,7 @@ import { IoEllipsisVertical } from "react-icons/io5";
 import GreenCheckmark from "../modules/GreenCheckmark";
 import { useAccountContext } from "../../../account/AccountContext";
 import * as client from "../../client";
-
-const fmt = (d?: string) =>
-  d
-    ? new Date(d).toLocaleString("en-US", {
-        month: "short",
-        day: "numeric",
-        hour: "numeric",
-        minute: "2-digit",
-      })
-    : "";
+import { fmt } from "./format";
 
 function availability(quiz: client.Quiz, now: number) {
   if (quiz.availableDate && now < Date.parse(quiz.availableDate)) {
