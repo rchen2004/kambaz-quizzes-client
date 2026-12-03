@@ -157,7 +157,7 @@ export default function Quizzes() {
                     aria-label={quiz.published ? `Unpublish ${quiz.title}` : `Publish ${quiz.title}`}
                     title={quiz.published ? "Published — click to unpublish" : "Unpublished — click to publish"}
                   >
-                    {quiz.published ? <GreenCheckmark /> : <FaBan className="text-xl text-neutral-500" />}
+                    {quiz.published ? <GreenCheckmark /> : <FaBan className="text-xl text-red-600" />}
                   </button>
                   <div className="relative">
                     <button
