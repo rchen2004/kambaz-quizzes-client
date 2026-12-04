@@ -8,6 +8,7 @@ import GreenCheckmark from "../../../modules/GreenCheckmark";
 import { useAccountContext } from "../../../../../account/AccountContext";
 import * as client from "../../../../client";
 import DetailsEditor from "./DetailsEditor";
+import QuestionsEditor from "./QuestionsEditor";
 
 const TABS = ["Details", "Questions"] as const;
 
@@ -27,6 +28,7 @@ export default function QuizEditor() {
 
   if (!isFaculty) return <p>Only faculty can edit quizzes.</p>;
   if (!quiz) return error ? <p>{error}</p> : null;
+  const points = quiz.questions.reduce((sum, q) => sum + (Number(q.points) || 0), 0);
 
   async function save(publish: boolean) {
     if (!quiz) return;
@@ -43,7 +45,7 @@ export default function QuizEditor() {
     <div id="wd-quiz-editor" className="max-w-3xl text-sm">
       <div className="mb-3 flex items-center justify-end gap-4 border-b pb-3 text-neutral-600">
         <span>
-          Points <b className="text-neutral-900">{quiz.points}</b>
+          Points <b className="text-neutral-900">{points}</b>
         </span>
         <span className="flex items-center gap-1">
           {quiz.published ? <><GreenCheckmark /> Published</> : <><FaBan className="text-neutral-500" /> Not Published</>}
@@ -69,11 +71,15 @@ export default function QuizEditor() {
         ))}
       </div>
 
-      {tab === "Details" ? (
+      <div hidden={tab !== "Details"}>
         <DetailsEditor quiz={quiz} setQuiz={setQuiz} />
-      ) : (
-        <p className="text-neutral-600">The questions editor is coming next.</p>
-      )}
+      </div>
+      <div hidden={tab !== "Questions"}>
+        <QuestionsEditor
+          questions={quiz.questions}
+          setQuestions={(questions) => setQuiz((q) => q && { ...q, questions })}
+        />
+      </div>
 
       {error && <p role="alert" className="mt-4 text-red-600">{error}</p>}
 

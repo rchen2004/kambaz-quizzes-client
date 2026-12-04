@@ -30,3 +30,9 @@ export const SHOW_ANSWERS = {
   AFTER_LAST_ATTEMPT: "After Last Attempt",
   AFTER_DUE_DATE: "After Due Date",
 };
+
+export const QUESTION_TYPES = {
+  MULTIPLE_CHOICE: "Multiple Choice",
+  TRUE_FALSE: "True/False",
+  FILL_IN_BLANK: "Fill in the Blank",
+};

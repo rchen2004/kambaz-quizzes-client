@@ -30,7 +30,7 @@ const TOOLS = [
 const countWords = (html: string) =>
   html.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").split(/\s+/).filter(Boolean).length;
 
-function RichText({ id, html, onChange }: { id: string; html: string; onChange: (html: string) => void }) {
+export function RichText({ id, label, html, onChange }: { id: string; label: string; html: string; onChange: (html: string) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (ref.current) ref.current.innerHTML = html;
@@ -39,12 +39,12 @@ function RichText({ id, html, onChange }: { id: string; html: string; onChange: 
   return (
     <div className="rounded border border-neutral-300 focus-within:border-blue-500">
       <div className="flex gap-0.5 border-b border-neutral-200 px-1 py-1">
-        {TOOLS.map(({ command, label, icon }) => (
+        {TOOLS.map(({ command, label: tool, icon }) => (
           <button
             key={command}
             type="button"
-            aria-label={label}
-            title={label}
+            aria-label={tool}
+            title={tool}
             // mousedown keeps the text selection in the editor
             onMouseDown={(e) => {
               e.preventDefault();
@@ -63,7 +63,7 @@ function RichText({ id, html, onChange }: { id: string; html: string; onChange: 
         contentEditable
         role="textbox"
         aria-multiline
-        aria-label="Quiz instructions"
+        aria-label={label}
         onInput={(e) => onChange(e.currentTarget.innerHTML)}
         className="min-h-28 px-3 py-2 outline-none [&_ol]:list-decimal [&_ol]:pl-6 [&_ul]:list-disc [&_ul]:pl-6"
       />
@@ -111,7 +111,7 @@ export default function DetailsEditor({ quiz, setQuiz }: { quiz: Quiz; setQuiz: 
       <div>
         {/* a <label> can't point at a contentEditable div; RichText names itself with aria-label */}
         <p className="mb-1 text-neutral-700">Quiz Instructions:</p>
-        <RichText id="wd-quiz-description" html={quiz.description} onChange={(description) => set({ description })} />
+        <RichText id="wd-quiz-description" label="Quiz instructions" html={quiz.description} onChange={(description) => set({ description })} />
       </div>
 
       <Row label="Quiz Type" htmlFor="wd-quiz-type">

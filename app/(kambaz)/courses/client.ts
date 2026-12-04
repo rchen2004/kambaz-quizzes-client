@@ -109,13 +109,27 @@ export const unenrollFromCourse = async (userId: string, courseId: string) => {
   return data;
 };
 
+export type Choice = { _id: string; text: string; correct: boolean };
+
+// only the fields for the question's type are used (see the server's questionSchema)
+export type Question = {
+  _id: string;
+  type: "MULTIPLE_CHOICE" | "TRUE_FALSE" | "FILL_IN_BLANK";
+  title: string;
+  points: number;
+  question: string;
+  choices: Choice[];
+  correctAnswer: boolean;
+  possibleAnswers: string[];
+};
+
 export type Quiz = {
   _id: string;
   course: string;
   title: string;
   points: number;
   published: boolean;
-  questions: unknown[];
+  questions: Question[];
   description: string;
   quizType: "GRADED_QUIZ" | "PRACTICE_QUIZ" | "GRADED_SURVEY" | "UNGRADED_SURVEY";
   assignmentGroup: "QUIZZES" | "EXAMS" | "ASSIGNMENTS" | "PROJECT";
