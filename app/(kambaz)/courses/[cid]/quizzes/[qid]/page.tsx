@@ -22,6 +22,13 @@ const GROUPS = {
   PROJECT: "Project",
 };
 
+const SHOW_ANSWERS = {
+  NEVER: "Never",
+  IMMEDIATELY: "Immediately",
+  AFTER_LAST_ATTEMPT: "After Last Attempt",
+  AFTER_DUE_DATE: "After Due Date",
+};
+
 const yesNo = (b: boolean) => (b ? "Yes" : "No");
 
 export default function QuizDetails() {
@@ -120,7 +127,7 @@ export default function QuizDetails() {
     ["Time Limit", `${quiz.timeLimit} Minutes`],
     ["Multiple Attempts", yesNo(quiz.multipleAttempts)],
     ["How Many Attempts", attempts],
-    ["Show Correct Answers", quiz.showCorrectAnswers || "No"],
+    ["Show Correct Answers", SHOW_ANSWERS[quiz.showCorrectAnswers]],
     ["Access Code", quiz.accessCode || ""],
     ["One Question at a Time", yesNo(quiz.oneQuestionAtATime)],
     ["Webcam Required", yesNo(quiz.webcamRequired)],

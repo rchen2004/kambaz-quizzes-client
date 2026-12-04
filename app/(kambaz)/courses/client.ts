@@ -123,7 +123,7 @@ export type Quiz = {
   timeLimit: number;
   multipleAttempts: boolean;
   howManyAttempts: number;
-  showCorrectAnswers: string;
+  showCorrectAnswers: "NEVER" | "IMMEDIATELY" | "AFTER_LAST_ATTEMPT" | "AFTER_DUE_DATE";
   accessCode: string;
   oneQuestionAtATime: boolean;
   webcamRequired: boolean;
