@@ -109,18 +109,46 @@ export const unenrollFromCourse = async (userId: string, courseId: string) => {
   return data;
 };
 
-export type Choice = { _id: string; text: string; correct: boolean };
+export type Choice = {
+  _id: string;
+  text: string;
+  correct?: boolean; // only sent to faculty
+};
 
-// only the fields for the question's type are used (see the server's questionSchema)
 export type Question = {
   _id: string;
   type: "MULTIPLE_CHOICE" | "TRUE_FALSE" | "FILL_IN_BLANK";
   title: string;
   points: number;
-  question: string;
+  question: string; // HTML
   choices: Choice[];
-  correctAnswer: boolean;
-  possibleAnswers: string[];
+  correctAnswer?: boolean;
+  possibleAnswers?: string[];
+};
+
+// What a student submits for one question: a choice _id, true/false, or text
+export type AnswerValue = string | boolean;
+
+export type GradedAnswer = {
+  question: string; // question _id
+  answer: AnswerValue | null;
+  correct: boolean;
+  pointsEarned: number;
+  // Present only when answersRevealed is true
+  correctAnswer?: string | boolean | string[] | null;
+};
+
+export type Attempt = {
+  _id: string;
+  quiz: string;
+  course: string;
+  user: string;
+  attemptNumber: number;
+  answers: GradedAnswer[];
+  score: number;
+  totalPoints: number;
+  submittedAt: string;
+  answersRevealed: boolean;
 };
 
 export type Quiz = {
@@ -138,7 +166,8 @@ export type Quiz = {
   multipleAttempts: boolean;
   howManyAttempts: number;
   showCorrectAnswers: "NEVER" | "IMMEDIATELY" | "AFTER_LAST_ATTEMPT" | "AFTER_DUE_DATE";
-  accessCode: string;
+  accessCode?: string;
+  requiresAccessCode?: boolean;
   oneQuestionAtATime: boolean;
   webcamRequired: boolean;
   lockQuestionsAfterAnswering: boolean;
@@ -171,3 +200,54 @@ export const deleteQuiz = async (quizId: string) => {
   const { data } = await axiosWithCredentials.delete(`${QUIZZES_API}/${quizId}`);
   return data;
 };
+
+// Rejects with a 403 and { message: "Incorrect access code" } when the code is wrong
+export const checkAccessCode = async (quizId: string, accessCode: string) => {
+  await axiosWithCredentials.post(`${QUIZZES_API}/${quizId}/access-code`, { accessCode });
+};
+
+export type SubmittedAnswer = { question: string; answer: AnswerValue };
+
+// Rejects with a 403 and { message } when the quiz is closed, the access code
+// is wrong, or no attempts are left
+export const submitAttempt = async (
+  quizId: string,
+  answers: SubmittedAnswer[],
+  accessCode?: string
+): Promise<Attempt> => {
+  const { data } = await axiosWithCredentials.post(`${QUIZZES_API}/${quizId}/attempts`, {
+    answers,
+    accessCode,
+  });
+  return data;
+};
+
+// Faculty only preview
+export const previewAttempt = async (
+  quizId: string,
+  answers: SubmittedAnswer[]
+): Promise<Pick<Attempt, "answers" | "score" | "totalPoints">> => {
+  const { data } = await axiosWithCredentials.post(`${QUIZZES_API}/${quizId}/preview`, { answers });
+  return data;
+};
+
+// The signed-in user's latest attempt, or null if they haven't taken the quiz
+export const findMyLatestAttempt = async (quizId: string): Promise<Attempt | null> => {
+  try {
+    const { data } = await axiosWithCredentials.get(`${QUIZZES_API}/${quizId}/attempts/latest`);
+    return data;
+  } catch (e) {
+    if (axios.isAxiosError(e) && e.response?.status === 404) return null;
+    throw e;
+  }
+};
+
+// The signed-in user's latest attempt at each quiz in a course
+export const findMyLatestAttemptsForCourse = async (courseId: string): Promise<Attempt[]> => {
+  const { data } = await axiosWithCredentials.get(`${COURSES_API}/${courseId}/quiz-attempts/latest`);
+  return data;
+};
+
+// The server's { message } from a failed request, if it sent one
+export const errorMessage = (e: unknown, fallback = "Something went wrong.") =>
+  (axios.isAxiosError(e) && e.response?.data?.message) || fallback;

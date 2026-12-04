@@ -192,7 +192,7 @@ export default function DetailsEditor({ quiz, setQuiz }: { quiz: Quiz; setQuiz: 
             Access code
             <input
               id="wd-quiz-access-code"
-              value={quiz.accessCode}
+              value={quiz.accessCode ?? ""}
               onChange={(e) => set({ accessCode: e.target.value })}
               placeholder="None"
               className={`${field} w-48`}
