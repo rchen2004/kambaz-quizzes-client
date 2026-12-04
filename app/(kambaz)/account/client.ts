@@ -49,3 +49,16 @@ export const deleteUser = async (userId: string) => {
   return response.data;
 };
 
+export const profile = async () => {
+  try {
+    const response = await axiosWithCredentials.get(`${USERS_API}/profile`);
+    return response.data;
+  } catch {
+    return null;
+  }
+};
+
+export const signout = async () => {
+  const response = await axiosWithCredentials.post(`${USERS_API}/signout`);
+  return response.data;
+};
