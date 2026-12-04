@@ -16,12 +16,19 @@ export default function QuizDetails() {
   const isFaculty = currentUser?.role === "FACULTY" || currentUser?.role === "ADMIN";
   const [quiz, setQuiz] = useState<client.Quiz | null>(null);
   const [notFound, setNotFound] = useState(false);
+  const [latest, setLatest] = useState<client.Attempt | null>(null);
   const [now] = useState(() => Date.now());
 
   useEffect(() => {
     // students get a 404 for unpublished quizzes
     client.findQuizById(qid).then(setQuiz, () => setNotFound(true));
   }, [qid]);
+
+  useEffect(() => {
+    // students see their last attempt
+    if (isFaculty) return;
+    client.findMyLatestAttempt(qid).then(setLatest, () => {});
+  }, [qid, isFaculty]);
 
   if (notFound) {
     return (
@@ -83,8 +90,17 @@ export default function QuizDetails() {
             </span>
           ))}
         </div>
+        {latest && (
+          <p id="wd-last-attempt" className="mt-4">
+            Last attempt: <b>{latest.score}</b> out of {latest.totalPoints} (attempt{" "}
+            {latest.attemptNumber} of {attempts}).{" "}
+            <Link href={`/courses/${cid}/quizzes/${qid}/results`}>View results</Link>
+          </p>
+        )}
         {locked ? (
           <p className="mt-4">{locked}</p>
+        ) : latest && latest.attemptNumber >= attempts ? (
+          <p className="mt-4">You have no attempts left for this quiz.</p>
         ) : (
           <Link
             id="wd-start-quiz"
