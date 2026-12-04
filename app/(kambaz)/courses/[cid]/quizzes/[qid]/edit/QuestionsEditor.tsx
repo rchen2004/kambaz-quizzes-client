@@ -38,7 +38,7 @@ function problem(q: Question) {
     if (q.choices.some((c) => !c.text.trim())) return "Fill in or remove the empty choices.";
     if (!q.choices.some((c) => c.correct)) return "Select the correct choice.";
   }
-  if (q.type === "FILL_IN_BLANK" && !q.possibleAnswers.some((a) => a.trim())) {
+  if (q.type === "FILL_IN_BLANK" && !(q.possibleAnswers ?? []).some((a) => a.trim())) {
     return "Add at least one possible answer.";
   }
   return "";
@@ -52,12 +52,12 @@ function AnswerKey({ q }: { q: Question }) {
     </li>
   );
   if (q.type === "MULTIPLE_CHOICE") {
-    return <ul className="m-0 list-none p-0">{q.choices.map((c) => row(c.text, c.correct, c._id))}</ul>;
+    return <ul className="m-0 list-none p-0">{q.choices.map((c) => row(c.text, !!c.correct, c._id))}</ul>;
   }
   if (q.type === "TRUE_FALSE") {
     return <ul className="m-0 list-none p-0">{[true, false].map((v) => row(v ? "True" : "False", q.correctAnswer === v, String(v)))}</ul>;
   }
-  return <p className="m-0">Possible answers: <b>{q.possibleAnswers.join(", ")}</b></p>;
+  return <p className="m-0">Possible answers: <b>{(q.possibleAnswers ?? []).join(", ")}</b></p>;
 }
 
 function QuestionEditor({
@@ -75,12 +75,12 @@ function QuestionEditor({
   const setChoice = (id: string, changes: Partial<Choice>) =>
     set({ choices: q.choices.map((c) => (c._id === id ? { ...c, ...changes } : c)) });
   const setAnswer = (i: number, value: string) =>
-    set({ possibleAnswers: q.possibleAnswers.map((a, j) => (j === i ? value : a)) });
+    set({ possibleAnswers: (q.possibleAnswers ?? []).map((a, j) => (j === i ? value : a)) });
 
   function save() {
     const message = problem(q);
     if (message) return setError(message);
-    onSave({ ...q, possibleAnswers: q.possibleAnswers.map((a) => a.trim()).filter(Boolean) });
+    onSave({ ...q, possibleAnswers: (q.possibleAnswers ?? []).map((a) => a.trim()).filter(Boolean) });
   }
 
   return (
@@ -132,7 +132,7 @@ function QuestionEditor({
                     <input
                       type="radio"
                       name={`correct-${q._id}`}
-                      checked={c.correct}
+                      checked={!!c.correct}
                       onChange={() => set({ choices: q.choices.map((x) => ({ ...x, correct: x._id === c._id })) })}
                       className="size-4"
                     />
@@ -184,7 +184,7 @@ function QuestionEditor({
 
           {q.type === "FILL_IN_BLANK" && (
             <div className="flex flex-col gap-2">
-              {q.possibleAnswers.map((a, i) => (
+              {(q.possibleAnswers ?? []).map((a, i) => (
                 <div key={i} className="flex items-center gap-2">
                   <span className="w-36 shrink-0 text-neutral-600">Possible Answer</span>
                   <input
@@ -196,7 +196,7 @@ function QuestionEditor({
                   <button
                     type="button"
                     aria-label={`Remove possible answer ${i + 1}`}
-                    onClick={() => set({ possibleAnswers: q.possibleAnswers.filter((_, j) => j !== i) })}
+                    onClick={() => set({ possibleAnswers: (q.possibleAnswers ?? []).filter((_, j) => j !== i) })}
                     className={iconButton}
                   >
                     <FaTrash />
@@ -205,7 +205,7 @@ function QuestionEditor({
               ))}
               <button
                 type="button"
-                onClick={() => set({ possibleAnswers: [...q.possibleAnswers, ""] })}
+                onClick={() => set({ possibleAnswers: [...(q.possibleAnswers ?? []), ""] })}
                 className="flex items-center gap-1 self-end text-red-600 hover:underline"
               >
                 <FaPlus /> Add Another Answer
