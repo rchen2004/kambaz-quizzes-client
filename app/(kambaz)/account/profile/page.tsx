@@ -17,6 +17,15 @@ export default function Profile() {
     setProfile(currentUser);
   }, [currentUser, router]);
 
+  // Saves every field, including role; the server also refreshes the session.
+  // The server never sends the password back, so the box starts empty
+  const updateProfile = async () => {
+    if (!profile) return;
+    const { password, ...rest } = profile;
+    const updated = await client.updateUser(password ? profile : rest);
+    setCurrentUser(updated);
+  };
+
   const signout = async () => {
     await client.signout();
     setCurrentUser(null);
@@ -40,15 +49,15 @@ export default function Profile() {
       <br />
       <input
         id="wd-password"
-        value={profile.password}
+        value={profile.password ?? ""}
         onChange={(e) => setProfile({ ...profile, password: e.target.value })}
-        placeholder="password"
+        placeholder="New Password (leave blank to avoid changes)"
         type="password"
         className="wd-password mb-2 w-full rounded border border-neutral-300 px-3 py-2"
       />
       <br />
       <input
-        value={profile.firstName}
+        value={profile.firstName ?? ""}
         onChange={(e) => setProfile({ ...profile, firstName: e.target.value })}
         placeholder="First Name"
         id="wd-firstname"
@@ -56,7 +65,7 @@ export default function Profile() {
       />
       <br />
       <input
-        value={profile.lastName}
+        value={profile.lastName ?? ""}
         onChange={(e) => setProfile({ ...profile, lastName: e.target.value })}
         placeholder="Last Name"
         id="wd-lastname"
@@ -64,9 +73,10 @@ export default function Profile() {
       />
       <br />
       <input
-        value={profile.email}
+        value={profile.email ?? ""}
         onChange={(e) => setProfile({ ...profile, email: e.target.value })}
         type="email"
+        placeholder="Email"
         id="wd-email"
         className="mb-2 w-full rounded border border-neutral-300 px-3 py-2"
       />
@@ -83,6 +93,14 @@ export default function Profile() {
         <option value="STUDENT">Student</option>
       </select>
       <br />
+      <button
+        type="button"
+        onClick={updateProfile}
+        id="wd-update-btn"
+        className="mb-2 block w-full rounded bg-blue-600 px-3 py-2 text-center text-white"
+      >
+        Update
+      </button>
       <button
         type="button"
         onClick={signout}
