@@ -128,9 +128,9 @@ export type Quiz = {
   oneQuestionAtATime: boolean;
   webcamRequired: boolean;
   lockQuestionsAfterAnswering: boolean;
-  availableDate?: string;
-  untilDate?: string;
-  dueDate?: string;
+  availableDate?: string | null;
+  untilDate?: string | null;
+  dueDate?: string | null;
 };
 
 export const findQuizById = async (quizId: string): Promise<Quiz> => {

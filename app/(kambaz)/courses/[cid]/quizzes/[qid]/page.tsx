@@ -6,28 +6,7 @@ import { useParams } from "next/navigation";
 import { FaPencilAlt } from "react-icons/fa";
 import { useAccountContext } from "../../../../account/AccountContext";
 import * as client from "../../../client";
-import { fmt } from "../format";
-
-const QUIZ_TYPES = {
-  GRADED_QUIZ: "Graded Quiz",
-  PRACTICE_QUIZ: "Practice Quiz",
-  GRADED_SURVEY: "Graded Survey",
-  UNGRADED_SURVEY: "Ungraded Survey",
-};
-
-const GROUPS = {
-  QUIZZES: "Quizzes",
-  EXAMS: "Exams",
-  ASSIGNMENTS: "Assignments",
-  PROJECT: "Project",
-};
-
-const SHOW_ANSWERS = {
-  NEVER: "Never",
-  IMMEDIATELY: "Immediately",
-  AFTER_LAST_ATTEMPT: "After Last Attempt",
-  AFTER_DUE_DATE: "After Due Date",
-};
+import { fmt, GROUPS, QUIZ_TYPES, SHOW_ANSWERS } from "../format";
 
 const yesNo = (b: boolean) => (b ? "Yes" : "No");
 
